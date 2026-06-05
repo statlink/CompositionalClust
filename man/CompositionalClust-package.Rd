@@ -14,7 +14,7 @@ Cluster analysis with compositional data using the \eqn{\alpha}--transformation.
 Package: \tab CompositionalClust\cr
 Type: \tab Package\cr
 Version: \tab 1.3 \cr
-Date: \tab 2026-03-27\cr
+Date: \tab 2026-06-05\cr
 License: \tab GPL-2\cr
 }
 }
@@ -29,7 +29,7 @@ Michail Tsagris <mtsagris@uoc.gr>
 
 \references{
 Tsagris M. and Kontemeniotis N. (2025). Simplicial clustering using the \eqn{\alpha}--transformation.
-Lobachevskii Journal of Mathematics (Accepted for publication).
+Lobachevskii Journal of Mathematics, 46(12): 6471--6482.
 https://arxiv.org/pdf/2509.05945.
 
 Alenazi A. (2023). A review of compositional data analysis and recent advances.
