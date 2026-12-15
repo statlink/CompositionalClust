@@ -6,14 +6,15 @@
 #### Paul D. McNicholas (2015)
 #### R package mixture: Mixture Models for Clustering and Classification
 ################################
-alfa.mix.norm <- function(x, g, a, model, veo = FALSE) {
+alfa.mix.norm <- function(x, g, a, model) {
   ## x is the compositional data
   ## g is the number of components to be used
   ## model is the type of model to be used
   ## type is either 'alr' or 'ilr'
   p <- dim(x)[2]  ## dimensionality of the data
   n <- dim(x)[1]  ## sample size
-
+  veo <- FALSE
+  if ( n <= p - 1 )  veo <- TRUE
   z <- Compositional::alfa(x, a)
   y <- z$aff
   ja <- z$sa

@@ -1,4 +1,4 @@
-\name{Mixture model selection with the alpha-transformation using BIC}
+\name{bic.alfamixnorm}
 \alias{bic.alfamixnorm}
 \title{
 Mixture model selection with the \eqn{\alpha}-transformation using BIC
@@ -9,7 +9,7 @@ Mixture model selection with the \eqn{\alpha}-transformation using BIC.
 }
 
 \usage{
-bic.alfamixnorm(x, G, a = seq(-1, 1, by = 0.1), veo = FALSE, graph = TRUE)
+bic.alfamixnorm(x, G, a = seq(-1, 1, by = 0.1), graph = TRUE)
 }
 
 \arguments{
@@ -22,10 +22,6 @@ A numeric vector with the number of components, clusters, to be considered, e.g.
 \item{a}{
 A vector with a grid of values of the power transformation, it has to be between -1 and 1. If zero values are present
 it has to be greater than 0. If \eqn{\alpha=0} the isometric log-ratio transformation is applied.
-}
-\item{veo}{
-Stands for "Variables exceed observations". If TRUE then if the number variablesin the model exceeds the number of
-observations, but the model is still fitted.
 }
 \item{graph}{
 A boolean variable, TRUE or FALSE specifying whether a graph should be drawn or not.

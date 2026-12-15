@@ -1,4 +1,4 @@
-\name{Gaussian mixture models for compositional data using the alpha-transformation}
+\name{alfa.mix.norm}
 \alias{alfa.mix.norm}
 \title{
 Gaussian mixture models for compositional data using the \eqn{\alpha}-transformation
@@ -9,7 +9,7 @@ Gaussian mixture models for compositional data using the \eqn{\alpha}-transforma
 }
 
 \usage{
-alfa.mix.norm(x, g, a, model, veo = FALSE)
+alfa.mix.norm(x, g, a, model)
 }
 
 \arguments{
@@ -43,9 +43,6 @@ of each covariance matrix and you will see the similarities.
 In addition, calculate the eigenvectors for each covariance matrix and you will see the extra similarities.
 \item "EVV": Different covariance matrices, but with the same determinant.
 }
-}
-\item{veo}{
-Stands for "Variables exceed observations". If TRUE then if the number variablesin the model exceeds the number of observations, but the model is still fitted.
 }
 }
 

@@ -1,4 +1,4 @@
-\name{The alpha-transformation}
+\name{alfa}
 \alias{alfa}
 \title{
 The \eqn{\alpha}-transformation
