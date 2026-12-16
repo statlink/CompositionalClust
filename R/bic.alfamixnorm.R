@@ -23,7 +23,7 @@ bic.alfamixnorm <- function(x, G, a = seq(-1, 1, by = 0.1), graph = TRUE) {
     y <- z$aff
     sa <- z$sa
     mod <- mixture::gpcm(y, G = G, mnames = NULL, start = 0, mmax = 100, veo = veo)
-    abic[[ i ]] <- mod$BIC[, , 3, drop = FALSE] - 2 * sa - ( abs(a[i]) > 1e-12 ) * log(n) ## BIC for all models
+    abic[[ i ]] <- mod$BIC[, , 3, drop = FALSE] + 2 * sa - ( abs(a[i]) > 1e-12 ) * log(n) ## BIC for all models
     pou <- which( is.na(abic[[ i ]] ) )
     if ( length(pou) > 0 )  abic[[ i ]][pou] <-  -Inf
   }
