@@ -27,7 +27,7 @@ bic.alfamixnorm <- function(x, G, a = seq(-1, 1, by = 0.1), graph = TRUE) {
     model[i] <- mod$best_model$model_type
     w <- mod$best_model$model_obj[[1]]$zigs
     w[w == 0] <- NA
-    aicl[i] <- abic[i] - sum(w * log(w), na.rm = TRUE)
+    aicl[i] <- abic[i] + sum(w * log(w), na.rm = TRUE)
   }
   info <- data.frame(model = model, abic = abic, aicl = aicl)
   rownames(info) <- paste("alfa=", a, sep = "")
