@@ -12,44 +12,36 @@ bic.alfamixnorm <- function(x, G, a = seq(-1, 1, by = 0.1), graph = TRUE) {
   ## type is either 'alr' or 'ilr'
   n <- dim(x)[1]   ;   p <- dim(x)[2]  ## dimensionality of the data
   if ( min(x) == 0 )  a <- a[a > 0]
-  names <- paste("alfa=", a)
-  abic <- sapply(names, function(x) NULL)
-
+  la <- length(a)
+  abic <- aicl <- la
+  model <- numeric(la)
   veo <- FALSE
   if ( n <= p - 1 )  veo <- TRUE
 
-  for ( i in 1:length(a) ) {
+  for ( i in 1:la ) {
     z <- Compositional::alfa(x, a[i])
     y <- z$aff
     sa <- z$sa
     mod <- mixture::gpcm(y, G = G, mnames = NULL, start = 0, mmax = 100, veo = veo)
-    abic[[ i ]] <- mod$BIC[, , 3, drop = FALSE] + 2 * sa - ( abs(a[i]) > 1e-12 ) * log(n) ## BIC for all models
-    pou <- which( is.na(abic[[ i ]] ) )
-    if ( length(pou) > 0 )  abic[[ i ]][pou] <-  -Inf
+    abic[i] <- mod$best_model$BIC + 2 * sa - ( abs(a[i]) > 1e-12 ) * log(n) ## BIC for all models
+    model[i] <- mod$best_model$model_type
+    w <- mod$best_model$model_obj[[1]]$zigs
+    w[w == 0] <- NA
+    aicl[i] <- abic[i] - sum(w * log(w), na.rm = TRUE)
   }
-
-  bica <- matrix(nrow = length(G), ncol = length(a) )
-  for ( i in 1:length(a) )  bica[, i] <- Rfast::rowMaxs( abic[[ i ]], value = TRUE )
+  info <- data.frame(model = model, abic = abic, aicl = aicl)
+  rownames(info) <- paste("alfa=", a, sep = "")
 
   ## Next, we plot the BIC for all models
   if ( graph ) {
-    plot( a, bica[1, ], type = "b", pch = 9, xlab = expression( paste(alpha, " values") ),
-          ylab = "BIC values", ylim = c( min(bica, na.rm = TRUE), max(bica, na.rm = TRUE) ),
-          cex.lab = 1.2, cex.axis = 1.2, xaxt = "n" )
+    plot( a, info[, 3], pch = 16, xlab = expression( paste(alpha, " values") ),
+          ylab = "ICL values", cex.lab = 1.2, cex.axis = 1.2, xaxt = "n" )
     axis(1, at = a, labels = a)
     abline(v = a, col = "lightgrey", lty = 2)
-    abline(h = seq( min(bica), max(bica), length = 10 ), col = "lightgrey", lty = 2)
-    if ( length(G) > 1 ) {
-      for ( i in 2:length(G) )  lines(a, bica[i, , drop = FALSE], type = "b", pch = 9, col = i)
-    }
+    abline(h = seq( min(info[, 3]), max(info[, 3]), length = 10 ), col = "lightgrey", lty = 2)
+    points(a, info[, 3], pch = 16)
+    lines(a, info[, 3], lwd = 2)
   }
 
-  poio <- which( bica == max(bica), arr.ind = TRUE )[1, 2]
-  optalpha <- a[poio]
-
-  pou <- which( abic[[ poio ]] == max( abic[[ poio ]] ), arr.ind = TRUE )
-  optG <- G[ pou[1, 1] ]
-  optmodel <- colnames(abic[[ poio ]])[ pou[1, 2] ]
-
-  list(abic = abic, optalpha = optalpha, optG = optG, optmodel = optmodel)
+  info
 }
