@@ -92,7 +92,7 @@ R implementation and documentation: Michail Tsagris \email{mtsagris@uoc.gr}.
 
 \examples{
 \donttest{
-x <- as.matrix( iris[, 1:4] )
+x <- as.matrix( iris[, 1:3] )
 x <- x / rowSums(x)
 bic.alfamixnorm(x, 1:3, a = c(0.5, 1), graph = TRUE)
 }

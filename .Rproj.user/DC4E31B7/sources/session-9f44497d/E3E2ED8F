@@ -1,0 +1,26 @@
+{
+    "id": "E3E2ED8F",
+    "path": "~/GitHub/CompositionalClust/R/bic.alfamixnorm.R",
+    "project_path": "R/bic.alfamixnorm.R",
+    "type": "r_source",
+    "hash": "0",
+    "contents": "",
+    "dirty": false,
+    "created": 1798030525637.0,
+    "source_on_save": false,
+    "relative_order": 1,
+    "properties": {
+        "source_window_id": "",
+        "Source": "Source",
+        "cursorPosition": "37,0",
+        "scrollLine": "20"
+    },
+    "folds": "",
+    "lastKnownWriteTime": 1798017623,
+    "encoding": "UTF-8",
+    "collab_server": "",
+    "source_window": "",
+    "last_content_update": 1798017623,
+    "read_only": false,
+    "read_only_alternatives": []
+}
