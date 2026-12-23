@@ -9,7 +9,7 @@ Mixture model selection with the \eqn{\alpha}-transformation using BIC/ICL.
 }
 
 \usage{
-bic.alfamixnorm(x, G, a = seq(-1, 1, by = 0.1), start = 0, graph = TRUE)
+bic.alfamixnorm(x, G, a = seq(-1, 1, by = 0.1), start = 0, ncores1 = , graph = TRUE)
 }
 
 \arguments{
@@ -31,6 +31,9 @@ initialization. If >2 then multiple random soft starts are used for initializati
 If is.matrix then matrix is used as an initialization matrix as along as it
 has non-negative elements. Note: only models with the same number of columns
 of this matrix will be fit.
+}
+\item{ncores}{
+Number of cores to use.
 }
 \item{graph}{
 A boolean variable, TRUE or FALSE specifying whether a graph should be drawn or not.

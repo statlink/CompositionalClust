@@ -1,26 +1,19 @@
 ################################
-#### BIC for normal mixture models for compositional data
+#### BIC and ICL for normal mixture models for compositional data
 #### Tsagris Michail 5/2015
 #### mtsagris@yahoo.gr
 #### References: Ryan P. Browne, Aisha ElSherbiny and
 #### Paul D. McNicholas (2015)
 #### R package mixture: Mixture Models for Clustering and Classification
 ################################
-bic.alfamixnorm <- function(x, G, a = seq(-1, 1, by = 0.1), start = 0, graph = TRUE) {
+bic.alfamixnorm <- function(x, G, a = seq(-1, 1, by = 0.1), start = 0, ncores = 1, graph = TRUE) {
   ## x is the compositional data
-  ## A is the maximum number of components to be considered
-  ## type is either 'alr' or 'ilr'
-  n <- dim(x)[1]   ;   D <- dim(x)[2]  ## dimensionality of the data
+  ## G is the vector with the numbers of components to be considered
+  ## a is the vector with the values of the power parameter
+  ## ncores is the number of cores to use, if more than 1 the values of a are run in parallel
   if ( min(x) == 0 )  a <- a[a > 0]
   la <- length(a)
-  abic <- aicl <- list()
-
-  ent.fun <- function(x) {
-    if ( !is.list(x) ) return(NA)      # failed model
-    w <- x$zigs
-    w[w == 0] <- NA
-    sum(w * log(w), na.rm = TRUE)
-  }
+  ncores <- min(ncores, la)
 
   find.max <- function(x) {
     i <- which.max(x)                       # ignores NAs
@@ -29,29 +22,18 @@ bic.alfamixnorm <- function(x, G, a = seq(-1, 1, by = 0.1), start = 0, graph = T
     data.frame(max = x[i], row = ind[1], col = ind[2])
   }
 
-  veo <- FALSE
+  if ( ncores > 1 ) {
+    cl <- parallel::makeCluster(ncores)
+    on.exit( parallel::stopCluster(cl), add = TRUE )
+    mod <- parallel::parLapply(cl, a, .bic.alfamix, dat = x, G = G, start = start)
+  } else  mod <- lapply(a, .bic.alfamix, dat = x, G = G, start = start)
 
-  for ( i in 1:la ) {
-    z <- Compositional::alfa(x, a[i])
-    y <- z$aff
-    sa <- z$sa
-    mod <- mixture::gpcm(y, G = G, mnames = NULL, start = start, mmax = 1000, veo = veo)
-    bic <- matrix( mod$BIC[, , 3], nrow = dim(mod$BIC)[1], dimnames = dimnames(mod$BIC)[1:2] )
-    abic[[ i ]] <- bic + 2 * sa - ( abs(a[i]) > 1e-12 ) * log(n) ## BIC for all models
-
-    ent <- sapply(mod$model_objs, ent.fun)
-    pat <- "^Model: (\\S+) G:\\s+(\\d+)$"
-    models <- sub(pat, "\\1", mod$lexicon)
-    g <- sub(pat, "\\2", mod$lexicon)
-    entropy <- abic[[ i ]]
-    entropy[cbind(g, models)] <- ent
-    aicl[[ i ]] <- abic[[ i ]] + 2 * entropy
-  }
-
+  abic <- lapply(mod, function(m) m$bic)
+  aicl <- lapply(mod, function(m) m$icl)
   names(abic) <- names(aicl) <- paste("alfa=", a, sep = "")
   best <- sapply(aicl, max, na.rm = TRUE)
 
-  ## Next, we plot the BIC for all models
+  ## Next, we plot the ICL for all models
   if ( graph ) {
     plot( a, best, pch = 16, xlab = expression( paste(alpha, " values") ),
           ylab = "ICL values", cex.lab = 1.2, cex.axis = 1.2, xaxt = "n" )
@@ -76,4 +58,29 @@ bic.alfamixnorm <- function(x, G, a = seq(-1, 1, by = 0.1), start = 0, graph = T
   best <- data.frame(alpha = c(opt.a1, opt.a2), g = c(opt.g1, opt.g2), model = c(opt.model1, opt.model2) )
   rownames(best) <- c("BIC", "ICL")
   list(abic = abic, aicl = aicl, best = best)
+}
+
+
+## BIC and ICL of all models for a single value of alpha (internal function)
+.bic.alfamix <- function(a, dat, G, start) {
+
+  ent.fun <- function(x) {
+    if ( !is.list(x) ) return(NA)      # failed model
+    w <- x$zigs
+    w[w == 0] <- NA
+    sum(w * log(w), na.rm = TRUE)
+  }
+
+  z <- Compositional::alfa(dat, a)
+  mod <- mixture::gpcm(z$aff, G = G, mnames = NULL, start = start, mmax = 1000, veo = FALSE)
+  bic <- matrix( mod$BIC[, , 3], nrow = dim(mod$BIC)[1], dimnames = dimnames(mod$BIC)[1:2] )
+  bic <- bic + 2 * z$sa - ( abs(a) > 1e-12 ) * log( dim(dat)[1] )  ## BIC for all models
+
+  ent <- sapply(mod$model_objs, ent.fun)
+  pat <- "^Model: (\\S+) G:\\s+(\\d+)$"
+  models <- sub(pat, "\\1", mod$lexicon)
+  g <- sub(pat, "\\2", mod$lexicon)
+  entropy <- bic
+  entropy[cbind(g, models)] <- ent
+  list( bic = bic, icl = bic + 2 * entropy )
 }
