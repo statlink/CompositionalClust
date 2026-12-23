@@ -10,7 +10,7 @@ bic.alfamixnorm <- function(x, G, a = seq(-1, 1, by = 0.1), graph = TRUE) {
   ## x is the compositional data
   ## A is the maximum number of components to be considered
   ## type is either 'alr' or 'ilr'
-  n <- dim(x)[1]   ;   p <- dim(x)[2]  ## dimensionality of the data
+  n <- dim(x)[1]   ;   D <- dim(x)[2]  ## dimensionality of the data
   if ( min(x) == 0 )  a <- a[a > 0]
   la <- length(a)
   abic <- aicl <- list()
@@ -18,7 +18,7 @@ bic.alfamixnorm <- function(x, G, a = seq(-1, 1, by = 0.1), graph = TRUE) {
   ent.fun <- function(x) {
     if ( !is.list(x) ) return(NA)      # failed model
     w <- x$zigs
-    w <- w[w == 0] <- NA
+    w[w == 0] <- NA
     sum(w * log(w), na.rm = TRUE)
   }
 
@@ -30,7 +30,7 @@ bic.alfamixnorm <- function(x, G, a = seq(-1, 1, by = 0.1), graph = TRUE) {
   }
 
   veo <- FALSE
-  if ( n <= p - 1 )  veo <- TRUE
+  if ( n <= D - 1 )  veo <- TRUE
 
   for ( i in 1:la ) {
     z <- Compositional::alfa(x, a[i])
@@ -40,9 +40,9 @@ bic.alfamixnorm <- function(x, G, a = seq(-1, 1, by = 0.1), graph = TRUE) {
     abic[[ i ]] <- mod$BIC[, , 3] + 2 * sa - ( abs(a[i]) > 1e-12 ) * log(n) ## BIC for all models
 
     ent <- sapply(mod$model_objs, ent.fun)
-    pat    <- "^Model: (\\S+) G:\\s+(\\d+)$"
+    pat <- "^Model: (\\S+) G:\\s+(\\d+)$"
     models <- sub(pat, "\\1", mod$lexicon)
-    g      <- sub(pat, "\\2", mod$lexicon)
+    g <- sub(pat, "\\2", mod$lexicon)
     entropy <- abic[[ i ]]
     entropy[cbind(g, models)] <- ent
     aicl[[ i ]] <- abic[[ i ]] + 2 * entropy
@@ -64,10 +64,15 @@ bic.alfamixnorm <- function(x, G, a = seq(-1, 1, by = 0.1), graph = TRUE) {
 
   res <- do.call(rbind, lapply(abic, find.max))
   poio <- which.max(res[, 1])
-  opt.a1 <- a[poio]  ;  opt.g1 <- G[poio]  ;  opt.model1 <- colnames(abic[[ 1 ]])[poio]
+  opt.a1 <- a[poio]
+  opt.g1 <- as.numeric( rownames(abic[[ poio ]])[ res[poio, 2] ] )
+  opt.model1 <- colnames(abic[[ poio ]])[ res[poio, 3] ]
   res <- do.call(rbind, lapply(aicl, find.max))
   poio <- which.max(res[, 1])
-  opt.a2 <- a[poio]  ;  opt.g2 <- G[poio]  ;  opt.model2 <- colnames(abic[[ 1 ]])[poio]
+  opt.a2 <- a[poio]
+  opt.g2 <- as.numeric( rownames(aicl[[ poio ]])[ res[poio, 2] ] )
+  opt.model2 <- colnames(aicl[[ poio ]])[ res[poio, 3] ]
+
   best <- data.frame(a = c(opt.a1, opt.a2), g = c(opt.g1, opt.g2), model = c(opt.model1, opt.model2) )
   rownames(best) <- c("BIC", "ICL")
   list(abic = abic, aicl = aicl, best = best)
