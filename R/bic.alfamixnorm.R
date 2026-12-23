@@ -6,7 +6,8 @@
 #### Paul D. McNicholas (2015)
 #### R package mixture: Mixture Models for Clustering and Classification
 ################################
-bic.alfamixnorm <- function(x, G, a = seq(-1, 1, by = 0.1), graph = TRUE) {
+bic.alfamixnorm <- function(x, G, a = seq(-1, 1, by = 0.1), model = "normal", nu = 1, nstart = 10,
+                            maxiter = 1000, tol = 1e-4, graph = TRUE) {
   ## x is the compositional data
   ## A is the maximum number of components to be considered
   ## type is either 'alr' or 'ilr'
