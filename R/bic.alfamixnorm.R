@@ -73,7 +73,7 @@ bic.alfamixnorm <- function(x, G, a = seq(-1, 1, by = 0.1), start = 0, graph = T
   opt.g2 <- as.numeric( rownames(aicl[[ poio ]])[ res[poio, 2] ] )
   opt.model2 <- colnames(aicl[[ poio ]])[ res[poio, 3] ]
 
-  best <- data.frame(a = c(opt.a1, opt.a2), g = c(opt.g1, opt.g2), model = c(opt.model1, opt.model2) )
+  best <- data.frame(alpha = c(opt.a1, opt.a2), g = c(opt.g1, opt.g2), model = c(opt.model1, opt.model2) )
   rownames(best) <- c("BIC", "ICL")
   list(abic = abic, aicl = aicl, best = best)
 }

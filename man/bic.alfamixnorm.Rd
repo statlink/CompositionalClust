@@ -44,9 +44,17 @@ used to decide on the optimal model and number of components.
 }
 
 \value{
-A data frame with the name of the optimal model, and its BIC and ICL values,
-for each value of \eqn{\alpha}.
-
+A list including:
+\item{abic}{
+The BIC values for each number of components and type of model, for each value of \eqn{\alpha}.
+}
+\item{aicl}{
+The ICL values for each number of components and type of model, for each value of \eqn{\alpha}.
+}
+\item{best}{
+A data frame with two rows, the optimal value of \eqn{\alpha}, number of components
+and model type, based n the BIC (first row), and based on the ICL (second row).
+}
 If graph is set equal to TRUE a plot with the ICL of the best model at
 each value of \eqn{\alpha}.
 }
