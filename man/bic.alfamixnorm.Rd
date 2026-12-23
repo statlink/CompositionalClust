@@ -9,7 +9,7 @@ Mixture model selection with the \eqn{\alpha}-transformation using BIC/ICL.
 }
 
 \usage{
-bic.alfamixnorm(x, G, a = seq(-1, 1, by = 0.1), graph = TRUE)
+bic.alfamixnorm(x, G, a = seq(-1, 1, by = 0.1), start = 0, graph = TRUE)
 }
 
 \arguments{
@@ -23,6 +23,14 @@ A numeric vector with the number of components, clusters, to be considered, e.g.
 A vector with a grid of values of the power transformation, it has to be between
 -1 and 1. If zero values are present it has to be greater than 0. If \eqn{\alpha=0}
 the isometric log-ratio transformation is applied.
+}
+\item{start}{
+If 0 then the random soft function is used for initialization. If 1 then the random
+hard function is used for initialization. If 2 then the kmeans function is used for
+initialization. If >2 then multiple random soft starts are used for initialization.
+If is.matrix then matrix is used as an initialization matrix as along as it
+has non-negative elements. Note: only models with the same number of columns
+of this matrix will be fit.
 }
 \item{graph}{
 A boolean variable, TRUE or FALSE specifying whether a graph should be drawn or not.

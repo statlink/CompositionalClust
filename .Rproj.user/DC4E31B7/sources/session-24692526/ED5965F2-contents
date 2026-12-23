@@ -6,7 +6,7 @@
 #### Paul D. McNicholas (2015)
 #### R package mixture: Mixture Models for Clustering and Classification
 ################################
-bic.alfamixnorm <- function(x, G, a = seq(-1, 1, by = 0.1), graph = TRUE) {
+bic.alfamixnorm <- function(x, G, a = seq(-1, 1, by = 0.1), start = 0, graph = TRUE) {
   ## x is the compositional data
   ## A is the maximum number of components to be considered
   ## type is either 'alr' or 'ilr'
@@ -30,14 +30,14 @@ bic.alfamixnorm <- function(x, G, a = seq(-1, 1, by = 0.1), graph = TRUE) {
   }
 
   veo <- FALSE
-  if ( n <= D - 1 )  veo <- TRUE
 
   for ( i in 1:la ) {
     z <- Compositional::alfa(x, a[i])
     y <- z$aff
     sa <- z$sa
-    mod <- mixture::gpcm(y, G = G, mnames = NULL, start = 0, mmax = 100, veo = veo)
-    abic[[ i ]] <- mod$BIC[, , 3, drop = FALSE] + 2 * sa - ( abs(a[i]) > 1e-12 ) * log(n) ## BIC for all models
+    mod <- mixture::gpcm(y, G = G, mnames = NULL, start = start, mmax = 1000, veo = veo)
+    bic <- matrix( mod$BIC[, , 3], nrow = dim(mod$BIC)[1], dimnames = dimnames(mod$BIC)[1:2] )
+    abic[[ i ]] <- bic + 2 * sa - ( abs(a[i]) > 1e-12 ) * log(n) ## BIC for all models
 
     ent <- sapply(mod$model_objs, ent.fun)
     pat <- "^Model: (\\S+) G:\\s+(\\d+)$"

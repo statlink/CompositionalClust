@@ -9,7 +9,7 @@ Gaussian mixture models for compositional data using the \eqn{\alpha}-transforma
 }
 
 \usage{
-alfa.mix.norm(x, g, a, model)
+alfa.mix.norm(x, g, a, model, start = 0)
 }
 
 \arguments{
@@ -43,6 +43,14 @@ of each covariance matrix and you will see the similarities.
 In addition, calculate the eigenvectors for each covariance matrix and you will see the extra similarities.
 \item "EVV": Different covariance matrices, but with the same determinant.
 }
+}
+\item{start}{
+If 0 then the random soft function is used for initialization. If 1 then the random
+hard function is used for initialization. If 2 then the kmeans function is used for
+initialization. If >2 then multiple random soft starts are used for initialization.
+If is.matrix then matrix is used as an initialization matrix as along as it
+has non-negative elements. Note: only models with the same number of columns
+of this matrix will be fit.
 }
 }
 
