@@ -13,8 +13,8 @@ Cluster analysis with compositional data using the \eqn{\alpha}--transformation.
 \tabular{ll}{
 Package: \tab CompositionalClust\cr
 Type: \tab Package\cr
-Version: \tab 1.4 \cr
-Date: \tab 2026-12-22\cr
+Version: \tab 1.5 \cr
+Date: \tab 2026-12-23\cr
 License: \tab GPL-2\cr
 }
 }
