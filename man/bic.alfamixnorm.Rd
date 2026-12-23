@@ -9,7 +9,7 @@ Mixture model selection with the \eqn{\alpha}-transformation using BIC/ICL.
 }
 
 \usage{
-bic.alfamixnorm(x, G, a = seq(-1, 1, by = 0.1), start = 0, ncores1 = , graph = TRUE)
+bic.alfamixnorm(x, G, a = seq(-1, 1, by = 0.1), start = 0, ncores = 1, graph = TRUE)
 }
 
 \arguments{
