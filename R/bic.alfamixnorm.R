@@ -6,16 +6,29 @@
 #### Paul D. McNicholas (2015)
 #### R package mixture: Mixture Models for Clustering and Classification
 ################################
-bic.alfamixnorm <- function(x, G, a = seq(-1, 1, by = 0.1), model = "normal", nu = 1, nstart = 10,
-                            maxiter = 1000, tol = 1e-4, graph = TRUE) {
+bic.alfamixnorm <- function(x, G, a = seq(-1, 1, by = 0.1), graph = TRUE) {
   ## x is the compositional data
   ## A is the maximum number of components to be considered
   ## type is either 'alr' or 'ilr'
   n <- dim(x)[1]   ;   p <- dim(x)[2]  ## dimensionality of the data
   if ( min(x) == 0 )  a <- a[a > 0]
   la <- length(a)
-  abic <- aicl <- la
-  model <- numeric(la)
+  abic <- aicl <- list()
+
+  ent.fun <- function(x) {
+    if ( !is.list(x) ) return(NA)      # failed model
+    w <- x$zigs
+    w <- w[w == 0] <- NA
+    sum(w * log(w), na.rm = TRUE)
+  }
+
+  find.max <- function(x) {
+    i <- which.max(x)                       # ignores NAs
+    if (length(i) == 0) return(data.frame(max = NA, row = NA, col = NA))
+    ind <- arrayInd(i, dim(x))
+    data.frame(max = x[i], row = ind[1], col = ind[2])
+  }
+
   veo <- FALSE
   if ( n <= p - 1 )  veo <- TRUE
 
@@ -24,25 +37,38 @@ bic.alfamixnorm <- function(x, G, a = seq(-1, 1, by = 0.1), model = "normal", nu
     y <- z$aff
     sa <- z$sa
     mod <- mixture::gpcm(y, G = G, mnames = NULL, start = 0, mmax = 100, veo = veo)
-    abic[i] <- mod$best_model$BIC + 2 * sa - ( abs(a[i]) > 1e-12 ) * log(n) ## BIC for all models
-    model[i] <- mod$best_model$model_type
-    w <- mod$best_model$model_obj[[1]]$zigs
-    w[w == 0] <- NA
-    aicl[i] <- abic[i] + 2 * sum(w * log(w), na.rm = TRUE)
+    abic[[ i ]] <- mod$BIC[, , 3] + 2 * sa - ( abs(a[i]) > 1e-12 ) * log(n) ## BIC for all models
+
+    ent <- sapply(mod$model_objs, ent.fun)
+    pat    <- "^Model: (\\S+) G:\\s+(\\d+)$"
+    models <- sub(pat, "\\1", mod$lexicon)
+    g      <- sub(pat, "\\2", mod$lexicon)
+    entropy <- abic[[ i ]]
+    entropy[cbind(g, models)] <- ent
+    aicl[[ i ]] <- abic[[ i ]] + 2 * entropy
   }
-  info <- data.frame(model = model, abic = abic, aicl = aicl)
-  rownames(info) <- paste("alfa=", a, sep = "")
+
+  names(abic) <- names(aicl) <- paste("alfa=", a, sep = "")
+  best <- sapply(aicl, max, na.rm = TRUE)
 
   ## Next, we plot the BIC for all models
   if ( graph ) {
-    plot( a, info[, 3], pch = 16, xlab = expression( paste(alpha, " values") ),
+    plot( a, best, pch = 16, xlab = expression( paste(alpha, " values") ),
           ylab = "ICL values", cex.lab = 1.2, cex.axis = 1.2, xaxt = "n" )
     axis(1, at = a, labels = a)
     abline(v = a, col = "lightgrey", lty = 2)
-    abline(h = seq( min(info[, 3]), max(info[, 3]), length = 10 ), col = "lightgrey", lty = 2)
-    points(a, info[, 3], pch = 16)
-    lines(a, info[, 3], lwd = 2)
+    abline(h = seq( min(best), max(best), length = 10 ), col = "lightgrey", lty = 2)
+    points(a, best, pch = 16)
+    lines(a, best, lwd = 2)
   }
 
-  info
+  res <- do.call(rbind, lapply(abic, find.max))
+  poio <- which.max(res[, 1])
+  opt.a1 <- a[poio]  ;  opt.g1 <- G[poio]  ;  opt.model1 <- colnames(abic[[ 1 ]])[poio]
+  res <- do.call(rbind, lapply(aicl, find.max))
+  poio <- which.max(res[, 1])
+  opt.a2 <- a[poio]  ;  opt.g2 <- G[poio]  ;  opt.model2 <- colnames(abic[[ 1 ]])[poio]
+  best <- data.frame(a = c(opt.a1, opt.a2), g = c(opt.g1, opt.g2), model = c(opt.model1, opt.model2) )
+  rownames(best) <- c("BIC", "ICL")
+  list(abic = abic, aicl = aicl, best = best)
 }
